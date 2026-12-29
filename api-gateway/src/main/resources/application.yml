@@ -1,4 +1,4 @@
-/* Application Yaml */
+# Application Yaml 
 server:
   port: 8080
 
