@@ -39,6 +39,11 @@ on:
         required: false
         type: boolean
         default: false
+      ref:
+        description: "Git ref to build"
+        required: false
+        type: string
+        default: develop
     outputs:
       image-tag:
         description: "Docker image tag pushed to ECR (format: sha-<7chars>)"
@@ -49,6 +54,9 @@ on:
     secrets:
       AWS_ACCOUNT_ID:
         required: true
+      SONAR_TOKEN:
+        description: "SonarCloud authentication token"
+        required: false
       NVD_API_KEY:
         description: "NIST NVD API key — higher rate limits + faster OWASP NVD updates"
         required: false
@@ -69,6 +77,8 @@ jobs:
       # ── Checkout ────────────────────────────────────────────────────────────
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
 
       # ── Derive short-SHA image tag ───────────────────────────────────────────
       - name: Set image tag
@@ -191,13 +201,13 @@ jobs:
 
       # ── Trivy — image scan ────────────────────────────────────────────────────
       - name: "🛡️ Trivy — image vulnerability scan (${{ inputs.service-name }})"
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.33.1
         with:
           image-ref: ${{ steps.docker-build.outputs.image }}
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
-          exit-code: '0'
+          exit-code: '1'
           ignore-unfixed: true
 
       # ── Push & Sign ──────────────────────────────────────────────────────────

@@ -40,6 +40,11 @@ on:
         required: false
         type: string
         default: us-east-1
+      ref:
+        description: "Git ref to build"
+        required: false
+        type: string
+        default: develop
     outputs:
       image-tag:
         description: "Docker image tag pushed to ECR (format: sha-<7chars>)"
@@ -50,6 +55,9 @@ on:
     secrets:
       AWS_ACCOUNT_ID:
         required: true
+      SONAR_TOKEN:
+        description: "SonarCloud authentication token"
+        required: false
 
 jobs:
   build-and-push:
@@ -67,6 +75,8 @@ jobs:
       # ── Checkout ────────────────────────────────────────────────────────────
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
 
       # ── Derive short-SHA image tag ───────────────────────────────────────────
       - name: Set image tag
@@ -117,9 +127,8 @@ jobs:
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
 
 
-      - name: npm audit (HIGH/CRITICAL → warn)
+      - name: npm audit (HIGH/CRITICAL)
         run: cd ${{ inputs.service-dir }} && npm audit --audit-level=high
-        continue-on-error: true
 
       # ── AWS credentials via OIDC (no long-lived keys) ─────────────────────────
       - name: Configure AWS credentials (OIDC)
@@ -147,13 +156,13 @@ jobs:
 
       # ── Trivy — image scan (fail on HIGH/CRITICAL CVEs) ───────────────────────
       - name: Trivy — Image vulnerability scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.33.1
         with:
           image-ref: ${{ steps.docker-build.outputs.image }}
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
-          exit-code: '0'
+          exit-code: '1'
           ignore-unfixed: true
 
       # ── Push image to ECR ─────────────────────────────────────────────────────
