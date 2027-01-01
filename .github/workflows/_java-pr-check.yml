@@ -82,8 +82,21 @@ jobs:
           path: ${{ inputs.service-dir }}/target/site/jacoco/
           retention-days: 3
 
+      - name: Check SonarCloud configuration
+        id: sonar-config
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORG: ${{ vars.SONAR_ORG }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY_BACKEND }}
+        run: |
+          if [[ -n "$SONAR_TOKEN" && -n "$SONAR_ORG" && -n "$SONAR_PROJECT_KEY" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::SonarCloud scan skipped: token or project configuration is missing."
+          fi
+
       - name: SonarCloud Scan
-        if: ${{ secrets.SONAR_TOKEN != '' && vars.SONAR_ORG != '' && vars.SONAR_PROJECT_KEY_BACKEND != '' }}
+        if: ${{ steps.sonar-config.outputs.enabled == 'true' }}
         uses: SonarSource/sonarcloud-github-action@v3
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
