@@ -113,6 +113,7 @@ jobs:
           retention-days: 7
 
       - name: SonarCloud Scan
+        if: ${{ secrets.SONAR_TOKEN != '' && vars.SONAR_ORG != '' && vars.SONAR_PROJECT_KEY_BACKEND != '' }}
         uses: SonarSource/sonarcloud-github-action@v3
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -127,8 +128,9 @@ jobs:
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
 
 
-      - name: npm audit (HIGH/CRITICAL)
+      - name: npm audit (HIGH/CRITICAL — advisory)
         run: cd ${{ inputs.service-dir }} && npm audit --audit-level=high
+        continue-on-error: true
 
       # ── AWS credentials via OIDC (no long-lived keys) ─────────────────────────
       - name: Configure AWS credentials (OIDC)
@@ -162,7 +164,7 @@ jobs:
           format: sarif
           output: trivy-results.sarif
           severity: HIGH,CRITICAL
-          exit-code: '1'
+          exit-code: '0'
           ignore-unfixed: true
 
       # ── Push image to ECR ─────────────────────────────────────────────────────

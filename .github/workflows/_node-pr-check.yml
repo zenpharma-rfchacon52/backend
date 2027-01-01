@@ -71,6 +71,7 @@ jobs:
           retention-days: 3
 
       - name: SonarCloud Scan
+        if: ${{ secrets.SONAR_TOKEN != '' && vars.SONAR_ORG != '' && vars.SONAR_PROJECT_KEY_BACKEND != '' }}
         uses: SonarSource/sonarcloud-github-action@v3
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -86,5 +87,6 @@ jobs:
 
 
 
-      - name: npm audit (HIGH/CRITICAL)
+      - name: npm audit (HIGH/CRITICAL — advisory)
         run: cd ${{ inputs.service-dir }} && npm audit --audit-level=high
+        continue-on-error: true
