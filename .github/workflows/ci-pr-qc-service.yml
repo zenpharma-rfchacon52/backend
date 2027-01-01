@@ -6,10 +6,12 @@ on:
     paths:
       - 'qc-service/**'
       - '.github/workflows/ci-pr-qc-service.yml'
+      - '.github/workflows/_java-pr-check.yml'
   pull_request:
     branches: [develop]
     paths:
       - 'qc-service/**'
+      - '.github/workflows/_java-pr-check.yml'
 
 permissions:
   contents: read

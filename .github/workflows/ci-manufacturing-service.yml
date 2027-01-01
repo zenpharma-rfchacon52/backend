@@ -10,6 +10,7 @@ on:
     paths:
       - 'manufacturing-service/**'
       - '.github/workflows/ci-manufacturing-service.yml'
+      - '.github/workflows/_java-build.yml'
   workflow_dispatch:
     inputs:
       ref:
@@ -39,6 +40,7 @@ jobs:
       ecr-repository: manufacturing-service
       aws-region: us-east-1
       needs-database: true
+      ref: ${{ inputs.ref || github.ref_name }}
     secrets: inherit
 
   deploy-dev:

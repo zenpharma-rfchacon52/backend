@@ -6,10 +6,12 @@ on:
     paths:
       - 'notification-service/**'
       - '.github/workflows/ci-pr-notification.yml'
+      - '.github/workflows/_node-pr-check.yml'
   pull_request:
     branches: [develop]
     paths:
       - 'notification-service/**'
+      - '.github/workflows/_node-pr-check.yml'
 
 permissions:
   contents: read

@@ -16,6 +16,7 @@ on:
     paths:
       - 'api-gateway/**'
       - '.github/workflows/ci-api-gateway.yml'
+      - '.github/workflows/_java-build.yml'
   workflow_dispatch:
     inputs:
       ref:
@@ -46,6 +47,7 @@ jobs:
       ecr-repository: api-gateway
       aws-region: us-east-1
       needs-database: false
+      ref: ${{ inputs.ref || github.ref_name }}
     secrets: inherit
 
   # ── 2. Deploy to DEV (direct commit — ArgoCD auto-syncs) ──────────────────

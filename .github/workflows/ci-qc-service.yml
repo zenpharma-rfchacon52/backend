@@ -6,6 +6,7 @@ on:
     paths:
       - 'qc-service/**'
       - '.github/workflows/ci-qc-service.yml'
+      - '.github/workflows/_java-build.yml'
 
   workflow_dispatch:
     inputs:
@@ -36,6 +37,7 @@ jobs:
       ecr-repository: qc-service
       aws-region: us-east-1
       needs-database: false
+      ref: ${{ inputs.ref || github.ref_name }}
     secrets: inherit
 
   deploy-dev:

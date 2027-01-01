@@ -6,10 +6,12 @@ on:
     paths:
       - 'drug-catalog-service/**'
       - '.github/workflows/ci-pr-drug-catalog.yml'
+      - '.github/workflows/_java-pr-check.yml'
   pull_request:
     branches: [develop]
     paths:
       - 'drug-catalog-service/**'
+      - '.github/workflows/_java-pr-check.yml'
 
 permissions:
   contents: read

@@ -109,7 +109,7 @@ jobs:
             exit 0
           fi
           git commit -m "promote(prod): ${SVC} → ${IMAGE_TAG}"
-          git push origin "$BRANCH"
+          git push --force-with-lease origin "$BRANCH"
 
           printf '%s\n' \
             "## PROD Promotion" \
@@ -131,11 +131,15 @@ jobs:
             "" \
             "Merging this PR updates ${PROD_VALUES}." > /tmp/pr-body.md
 
-          gh pr create \
-            --repo "$GITOPS_REPO_NAME" \
-            --title "promote(prod): ${SVC} → ${IMAGE_TAG}" \
-            --body-file /tmp/pr-body.md \
-            --base main \
-            --head "$BRANCH"
-
-          echo "::notice title=PROD PR opened::Review, get approvals, and merge in ${GITOPS_REPO_NAME}. Then manually sync ArgoCD pharma-prod/${SVC}."
+          PR_URL=$(gh pr view --repo "$GITOPS_REPO_NAME" --head "$BRANCH" --json url -q .url 2>/dev/null || true)
+          if [[ -n "$PR_URL" ]]; then
+            echo "::notice title=PROD PR already open::${PR_URL}"
+          else
+            gh pr create \
+              --repo "$GITOPS_REPO_NAME" \
+              --title "promote(prod): ${SVC} → ${IMAGE_TAG}" \
+              --body-file /tmp/pr-body.md \
+              --base main \
+              --head "$BRANCH"
+            echo "::notice title=PROD PR opened::Review, get approvals, and merge in ${GITOPS_REPO_NAME}. Then manually sync ArgoCD pharma-prod/${SVC}."
+          fi

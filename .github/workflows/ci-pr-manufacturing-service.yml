@@ -6,10 +6,12 @@ on:
     paths:
       - 'manufacturing-service/**'
       - '.github/workflows/ci-pr-manufacturing-service.yml'
+      - '.github/workflows/_java-pr-check.yml'
   pull_request:
     branches: [develop]
     paths:
       - 'manufacturing-service/**'
+      - '.github/workflows/_java-pr-check.yml'
 
 permissions:
   contents: read
